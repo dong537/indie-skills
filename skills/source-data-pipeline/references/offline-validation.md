@@ -35,3 +35,10 @@ python scripts/validate_dataset.py --data records.jsonl --contract contract.json
 报告包含物理行、对象、有效记录、接受记录、无效行、重复超额及各自实际分母；字段缺失、null 和空白字符串分开；未配置检查记为 `not_configured`，缺少基线记为 `not_evaluated`。基线还必须带有本工具支持的 `report_version`。逐行错误只记录行号和规则代码，不复制原始记录、字段值或稳定 ID。状态为 `passed`、`quarantined` 或 `blocked`；任何记录级问题都不会得到 `passed`。
 
 本工具只给离线质检报告，不修复坏行、不推断来源事实、不覆盖输入，也不代表数据已导入或公开。使用方仍需核对来源证据、授权、字段语义和业务完整性。
+
+## 跨平台注意事项
+
+- 使用相对路径（例如 `records.jsonl`、`reports/report.json`）或环境变量，不写死盘符、用户目录和 `/tmp`。
+- Windows 可用 `py -3`，macOS/Linux 可用 `python3`；也可以使用项目虚拟环境中的 `python`。
+- 工具使用 Python 标准库、`pathlib` 和 `tempfile`，不依赖特定 shell、路径分隔符或系统命令。
+- 输入和报告均按 UTF-8 处理；在目标系统重新运行单测和示例 CLI，确认权限、换行和文件系统行为符合项目约定。

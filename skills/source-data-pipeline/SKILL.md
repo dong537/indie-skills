@@ -25,6 +25,24 @@ description: 为公开或已获授权的数据源设计、执行和验收采集�
 - 离线 JSON/JSONL 批次质检工具、契约格式和退出状态：[`references/offline-validation.md`](references/offline-validation.md)
 - 合成来源契约及少量样例：[`assets/source-contract.example.json`](assets/source-contract.example.json)、[`assets/records.example.jsonl`](assets/records.example.jsonl)。这些样例不是实际来源数据，不能发布或当作质量基准。
 
+## 跨平台运行约定
+
+本 Skill 支持 Windows 10/11、macOS 和主流 Linux 发行版。文档、契约和运行命令使用项目相对路径或环境变量，不写死 Windows 盘符、用户目录或 Unix 临时目录。请从项目根目录执行命令，脚本内部使用 Python `pathlib` 和 `tempfile` 处理路径与临时文件，不手工拼接 `\` 或 `/`。
+
+校验工具要求 Python 3.8+，仅使用标准库。可用的 Python 3 命令按系统选择：Windows 使用 `py -3`（或已映射到 Python 3 的 `python`），macOS/Linux 使用 `python3`（或虚拟环境中的 `python`）。例如：
+
+```text
+# Windows
+py -3 -m unittest discover -s skills/source-data-pipeline/scripts/tests -v
+py -3 scripts/validate_dataset.py --data records.jsonl --contract contract.json --report reports/report.json
+
+# macOS / Linux
+python3 -m unittest discover -s skills/source-data-pipeline/scripts/tests -v
+python3 scripts/validate_dataset.py --data records.jsonl --contract contract.json --report reports/report.json
+```
+
+路径参数应始终通过命令行传入并加引号；不要依赖 shell 专属的路径展开、删除命令或环境变量语法。文件按 UTF-8 读写，保持 `null`、空字符串和数字 `0` 的语义。跨平台运行前先确认当前项目的 `AGENTS.md`、依赖安装方式、权限和换行约定，并在目标系统执行同一组单测与示例校验。
+
 ## 先审查项目现状
 
 在执行采集或修改数据模型前，读取适用的 `AGENTS.md`、README、来源运行手册、采集器、导入器、数据契约/DTO、测试和当前运行状态。沿一条记录追踪完整链路：
