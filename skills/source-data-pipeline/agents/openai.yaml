@@ -1,0 +1,3 @@
+interface:
+  display_name: "信源数据采集清洗"
+  short_description: "从公开来源采集、清洗并映射为可核验数据"
