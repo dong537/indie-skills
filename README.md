@@ -6,12 +6,19 @@
 
 ## 已收录技能
 
-| 技能 | 说明 | 配套资源 / 参考 |
+| 技能 | 说明 | 核心文件 / 参考 |
 | --- | --- | --- |
-| [site-analytics](skills/site-analytics/SKILL.md) | 为独立站与 SaaS 接入、检查或排查 Google Analytics 4、Google Tag Manager、Google Search Console 和 Microsoft Clarity；严格区分代码配置、浏览器请求与平台后台确认，排查漏报和重复计数。 | [一指望月文章](https://mp.weixin.qq.com/s/0pgQNC4ezaLQZxgKJle3mg) |
-| [backlink-discovery](skills/backlink-discovery/SKILL.md) | 按产品关键词与行业词挖掘海外独立站外链机会（免费导航目录、开放评论博客、客座投稿），结合 RapidAPI（SERP / Ahrefs DR / 流量）过滤打分去重，管理浏览器提交流程与每日配额（如单站每日 10 条），输出标准化 CSV 状态报告。 | [发现脚本](skills/backlink-discovery/scripts/discover_backlinks_combined.py) · [实战详解](https://www.globalindiehub.com/skills/backlinks/) |
+| [site-analytics](skills/site-analytics/SKILL.md) | 为独立站与 SaaS 接入、检查或排查 Google Analytics 4、Google Tag Manager、Google Search Console 和 Microsoft Clarity；严格区分代码配置、浏览器请求与平台后台确认，排查漏报和重复计数。 | Skill：[SKILL.md](skills/site-analytics/SKILL.md)<br>参考：[一指望月文章](https://mp.weixin.qq.com/s/0pgQNC4ezaLQZxgKJle3mg) |
+| [backlink-discovery](skills/backlink-discovery/SKILL.md) | 按产品关键词与行业词自动挖掘海外独立站外链机会（免费导航目录、开放评论博客、客座投稿），结合 DR 与流量过滤打分去重，管理浏览器提交流程与每日定量提交，输出标准化 CSV 状态报告。 | Skill：[SKILL.md](skills/backlink-discovery/SKILL.md)<br>代码：[discover_backlinks_combined.py](skills/backlink-discovery/scripts/discover_backlinks_combined.py)<br>参考：[Global Indie Hub 文章](https://www.globalindiehub.com/skills/backlinks/) |
 
-> 目录说明：`skills/<skill-name>/SKILL.md` 是跨 AI 通用的完整工作流与验收规范；`scripts/` 下为可选的独立脚本（如外链发现脚本，依赖 `pip install requests`）；`agents/openai.yaml` 仅是 Codex 界面的可选展示元数据，不影响 Claude、Grok 或其他模型使用。
+### `backlink-discovery`：Skill 与 Python 代码分工
+
+外链自动化方案由 **Skill 规范** 与 **Python 发现代码** 两部分配合组成（详见 [实战文章](https://www.globalindiehub.com/skills/backlinks/)）：
+
+- **Skill 规范（[skills/backlink-discovery/SKILL.md](skills/backlink-discovery/SKILL.md)）**：约束 AI 代理的完整作业边界——包括占位符参数替换、页面真实可提交性二次核验（识别真实免费目录与可见开放评论框、排除收费收录、不绕过隐藏表单与验证码）、浏览器逐站填表/评论、每日成功条数上限控制（如单站每日 10 条，避免异常外链增长被 Google 惩罚）以及标准化 CSV 状态记录与汇报。
+- **Python 发现代码（[skills/backlink-discovery/scripts/discover_backlinks_combined.py](skills/backlink-discovery/scripts/discover_backlinks_combined.py)）**：只负责“发现、过滤与评分”，不执行任何表单提交或发帖。脚本会自动拼接三类 Google 高级搜索语法（`inurl:blog "leave a reply"`、`inurl:resources` / `"submit"`、`"write for us"` 等），按注册域名去重并剔除噪音大站，调用接口查询域名 DR 与月访问量（默认通过 `RAPIDAPI_KEY` 调用 Universal SERP API、Best Ahrefs Scraper 与 Similarweb Data，也兼容 `SERPAPI_API_KEY` / `AHREFS_API_KEY` / `DATAFORSEO_*`），抓取页面预判类型与免费/付费状态，最终按综合得分输出 `opportunities_<日期>.csv`（支持 `--quota-log` 记录接口剩余额度、`--lookup` 单独查询指定域名指标）。
+
+> 目录说明：`skills/<skill-name>/SKILL.md` 是跨 AI 通用的完整工作流与验收规范；`scripts/` 下为配套可执行代码（如 `discover_backlinks_combined.py`，依赖 `pip install requests`）；`agents/openai.yaml` 仅是 Codex 界面的可选展示元数据，不影响 Claude、Grok 或其他模型使用。
 
 ## 两种使用方式
 
@@ -71,7 +78,19 @@
 
 ### 2. 外链发现与提交（`backlink-discovery`）
 
-运行外链发现脚本前请确保已安装 `requests`（`pip install requests`），并通过环境变量 `RAPIDAPI_KEY` 提供密钥（不要把密钥直接写进提示词或代码）。
+运行外链发现代码前请确保已安装 `requests`（`pip install requests`），并通过环境变量 `RAPIDAPI_KEY` 提供密钥（不要把密钥直接写进提示词或代码）。
+
+- **单独运行 Python 发现代码（仅挖掘与打分，输出 CSV）：**
+  ```sh
+  export RAPIDAPI_KEY="你的_RapidAPI_Key"
+  python3 skills/backlink-discovery/scripts/discover_backlinks_combined.py \
+    --keyword "affordable keywords" \
+    --niche "seo" \
+    --site-url "https://example.com" \
+    --pages 1 \
+    --output opportunities.csv \
+    --quota-log quota_log.jsonl
+  ```
 
 - **原生加载（Claude Code 用 `/backlink-discovery`，Codex 用 `$backlink-discovery`）：**
   > 使用 backlink-discovery 为 `https://example.com`（产品词 `ai image generator`，行业词 `ai`）先试跑 1 页外链发现脚本，按 DR ≥ 20、月访问 ≥ 500 筛选并生成今日 CSV，列出可免费提交的目录与开放评论的博客。
