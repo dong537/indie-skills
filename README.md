@@ -18,7 +18,7 @@
 - **Skill 规范（[skills/backlink-discovery/SKILL.md](skills/backlink-discovery/SKILL.md)）**：约束 AI 代理的完整作业边界——包括占位符参数替换、页面真实可提交性二次核验（识别真实免费目录与可见开放评论框、排除收费收录、不绕过隐藏表单与验证码）、浏览器逐站填表/评论、每日成功条数上限控制（如单站每日 10 条，避免异常外链增长被 Google 惩罚）以及标准化 CSV 状态记录与汇报。
 - **Python 发现代码（[skills/backlink-discovery/scripts/discover_backlinks_combined.py](skills/backlink-discovery/scripts/discover_backlinks_combined.py)）**：只负责“发现、过滤与评分”，不执行任何表单提交或发帖。脚本会自动拼接三类 Google 高级搜索语法（`inurl:blog "leave a reply"`、`inurl:resources` / `"submit"`、`"write for us"` 等），按注册域名去重并剔除噪音大站，调用接口查询域名 DR 与月访问量（默认通过 `RAPIDAPI_KEY` 调用 Universal SERP API、Best Ahrefs Scraper 与 Similarweb Data，也兼容 `SERPAPI_API_KEY` / `AHREFS_API_KEY` / `DATAFORSEO_*`），抓取页面预判类型与免费/付费状态，最终按综合得分输出 `opportunities_<日期>.csv`（支持 `--quota-log` 记录接口剩余额度、`--lookup` 单独查询指定域名指标）。
 
-> 目录说明：`skills/<skill-name>/SKILL.md` 是跨 AI 通用的完整工作流与验收规范；`scripts/` 下为配套可执行代码（如 `discover_backlinks_combined.py`，依赖 `pip install requests`）；`agents/openai.yaml` 仅是 Codex 界面的可选展示元数据，不影响 Claude、Grok 或其他模型使用。
+> 目录说明：仓库只保留跨 AI 纯通用的文件——`skills/<skill-name>/SKILL.md` 为完整工作流与验收规范，`scripts/` 下为按需配套的可执行代码（如 `discover_backlinks_combined.py`，依赖 `pip install requests`）。
 
 ## 两种使用方式
 

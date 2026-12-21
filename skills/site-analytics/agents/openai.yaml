@@ -1,4 +1,0 @@
-interface:
-  display_name: "独立站分析接入"
-  short_description: "检查并接入 GA4、GTM、Search Console 和 Clarity，验证采集与重复计数"
-  default_prompt: "使用 $site-analytics 检查当前网站的分析配置，列出已有接入、重复计数风险与待验证项。"
