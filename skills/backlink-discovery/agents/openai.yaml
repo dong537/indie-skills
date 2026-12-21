@@ -1,0 +1,4 @@
+interface:
+  display_name: "独立站外链发现与提交"
+  short_description: "按关键词挖掘免费目录、博客评论与客座外链机会，评估 DR 与流量并跟踪提交状态"
+  default_prompt: "使用 $backlink-discovery 按给定的站点、关键词和每日目标，运行发现脚本筛选合格的免费外链机会并输出 CSV。"
